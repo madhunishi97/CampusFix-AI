@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CampusFix AI | Intelligent Campus Issue Manager{% endblock %}</title>
+    <meta name="description" content="{% block description %}CampusFix AI helps students report campus issues, classify them automatically and track them until they are fixed.{% endblock %}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="bg-aura" aria-hidden="true"></div>
+
+    {% set path = request.path %}
+
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="brand" href="{{ url_for('home') }}">
+                <span class="brand__mark" aria-hidden="true"></span>
+                <span class="brand__text">CampusFix <span class="brand__ai">AI</span></span>
+            </a>
+
+            {% block nav %}
+            <nav class="site-nav" aria-label="Main">
+                <a class="site-nav__link{% if path == '/' %} is-active{% endif %}"
+                   href="{{ url_for('home') }}">Home</a>
+                <a class="site-nav__link{% if path.startswith('/submit') or path.startswith('/complaint') %} is-active{% endif %}"
+                   href="{{ url_for('submit_complaint') }}">Report issue</a>
+                <a class="site-nav__link{% if path.startswith('/track') %} is-active{% endif %}"
+                   href="{{ url_for('track_complaint') }}">Track</a>
+                <a class="site-nav__link site-nav__link--ghost{% if path.startswith('/admin') %} is-active{% endif %}"
+                   href="{{ url_for('admin_login') }}">Staff sign in</a>
+            </nav>
+            {% endblock %}
+
+            {% block header_extra %}{% endblock %}
+        </div>
+    </header>
+
+    <div class="site-main">
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer class="site-footer">
+        <div class="site-footer__inner">
+            <div class="site-footer__brand">
+                <a class="brand brand--footer" href="{{ url_for('home') }}">
+                    <span class="brand__mark" aria-hidden="true"></span>
+                    <span class="brand__text">CampusFix <span class="brand__ai">AI</span></span>
+                </a>
+                <p>Report campus issues, classify them automatically and follow them through to a fix.</p>
+            </div>
+
+            <nav class="site-footer__nav" aria-label="Footer">
+                <a href="{{ url_for('home') }}">Home</a>
+                <a href="{{ url_for('submit_complaint') }}">Report an issue</a>
+                <a href="{{ url_for('track_complaint') }}">Track a complaint</a>
+                <a href="{{ url_for('admin_login') }}">Staff / Admin sign in</a>
+            </nav>
+        </div>
+
+        <p class="site-footer__note">CampusFix AI | Intelligent Campus Issue Manager</p>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>

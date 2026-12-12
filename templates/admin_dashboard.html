@@ -1,0 +1,331 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | CampusFix AI{% endblock %}
+{% block description %}Review every campus complaint and update its status.{% endblock %}
+
+{% block nav %}
+<nav class="site-nav" aria-label="Main">
+    <a class="site-nav__link is-active" href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+    <a class="site-nav__link" href="{{ url_for('home') }}">Student site</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+<main class="page page--wide">
+
+    <div class="admin-shell">
+
+        <aside class="admin-sidebar" aria-label="Dashboard navigation">
+
+            <div>
+                <p class="admin-sidebar__label">Filter complaints</p>
+                <ul class="admin-nav">
+                    <li>
+                        <a class="admin-nav__link{% if not selected_status %} is-active{% endif %}"
+                           href="{{ url_for('admin_dashboard') }}">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M4 7h16M4 12h16M4 17h10"></path>
+                            </svg>
+                            All complaints
+                            <span class="admin-nav__count">{{ total }}</span>
+                        </a>
+                    </li>
+                    {% for status in statuses %}
+                    <li>
+                        <a class="admin-nav__link{% if selected_status == status %} is-active{% endif %}"
+                           href="{{ url_for('admin_dashboard', status=status) }}">
+                            {% if status == 'Pending' %}
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="8"></circle>
+                                <path d="M12 8v4l3 2"></path>
+                            </svg>
+                            {% elif status == 'In Progress' %}
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M20 12a8 8 0 1 1-2.4-5.7"></path>
+                                <path d="M20 4v4.5h-4.5"></path>
+                            </svg>
+                            {% else %}
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="8"></circle>
+                                <path d="M8.4 12.4l2.5 2.5 4.7-5.2"></path>
+                            </svg>
+                            {% endif %}
+                            {{ status }}
+                            <span class="admin-nav__count">{{ counts[status] }}</span>
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div>
+                <p class="admin-sidebar__label">Workspace</p>
+                <ul class="admin-nav">
+                    <li>
+                        <a class="admin-nav__link" href="{{ url_for('home') }}">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M4 11l8-7 8 7"></path>
+                                <path d="M6 10v10h12V10"></path>
+                            </svg>
+                            Student site
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="admin-sidebar__user">
+                <div class="admin-account">
+                    <span class="admin-account__name">{{ admin_username }}</span>
+                </div>
+                <form method="post" action="{{ url_for('admin_logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit" class="btn btn-secondary btn-small" id="logout-button">Sign out</button>
+                </form>
+            </div>
+
+        </aside>
+
+        <div class="admin-main">
+
+    <header class="dash-header">
+        <div>
+            <span class="eyebrow">
+                <span class="eyebrow__dot" aria-hidden="true"></span>
+                Staff workspace
+            </span>
+            <h1>Admin Dashboard</h1>
+            <p>Every complaint submitted through CampusFix AI, with the status each one is at.</p>
+        </div>
+        <div class="dash-header__aside">
+            <span class="dash-chip">
+                <span class="dash-chip__dot" aria-hidden="true"></span>
+                {% if selected_status %}{{ selected_status }}{% else %}All complaints{% endif %}
+            </span>
+            <span class="dash-chip dash-chip--muted">{{ total }} total</span>
+        </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+    <p class="alert alert--{{ category }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% endwith %}
+
+    {# Percentages for the donut chart and the legend bars. #}
+    {% set p_pending = (counts['Pending'] * 100.0 / total) if total else 0 %}
+    {% set p_progress = (counts['In Progress'] * 100.0 / total) if total else 0 %}
+    {% set p1 = p_pending %}
+    {% set p2 = p_pending + p_progress %}
+    {% set resolution_rate = (counts['Resolved'] * 100.0 / total) if total else 0 %}
+
+    <section class="stat-grid" aria-label="Complaint totals">
+        <div class="stat stat--total">
+            <div class="stat__top">
+                <span class="stat__label">Total complaints</span>
+                <span class="stat__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"></path>
+                        <path d="M4 12l8 4.5 8-4.5"></path>
+                        <path d="M4 16.5L12 21l8-4.5"></path>
+                    </svg>
+                </span>
+            </div>
+            <span class="stat__value">{{ total }}</span>
+            <span class="stat__foot">All records in the database</span>
+            <span class="stat__meter" aria-hidden="true"><span style="width: 100%"></span></span>
+        </div>
+        <div class="stat stat--pending">
+            <div class="stat__top">
+                <span class="stat__label">Pending</span>
+                <span class="stat__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="8"></circle>
+                        <path d="M12 8v4l3 2"></path>
+                    </svg>
+                </span>
+            </div>
+            <span class="stat__value">{{ counts['Pending'] }}</span>
+            <span class="stat__foot">{{ p_pending | round | int }}% of all complaints</span>
+            <span class="stat__meter" aria-hidden="true"><span style="width: {{ p_pending }}%"></span></span>
+        </div>
+        <div class="stat stat--in-progress">
+            <div class="stat__top">
+                <span class="stat__label">In Progress</span>
+                <span class="stat__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 12a8 8 0 1 1-2.4-5.7"></path>
+                        <path d="M20 4v4.5h-4.5"></path>
+                    </svg>
+                </span>
+            </div>
+            <span class="stat__value">{{ counts['In Progress'] }}</span>
+            <span class="stat__foot">{{ p_progress | round | int }}% of all complaints</span>
+            <span class="stat__meter" aria-hidden="true"><span style="width: {{ p_progress }}%"></span></span>
+        </div>
+        <div class="stat stat--resolved">
+            <div class="stat__top">
+                <span class="stat__label">Resolved</span>
+                <span class="stat__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="8"></circle>
+                        <path d="M8.4 12.4l2.5 2.5 4.7-5.2"></path>
+                    </svg>
+                </span>
+            </div>
+            <span class="stat__value">{{ counts['Resolved'] }}</span>
+            <span class="stat__foot">{{ resolution_rate | round | int }}% resolution rate</span>
+            <span class="stat__meter" aria-hidden="true"><span style="width: {{ resolution_rate }}%"></span></span>
+        </div>
+    </section>
+
+    <section class="card chart-card" aria-label="Status breakdown">
+        <div class="donut{% if not total %} donut--empty{% endif %}"
+             {% if total %}style="--p1: {{ p1 }}%; --p2: {{ p2 }}%;"{% endif %}
+             role="img"
+             aria-label="Status breakdown: {{ counts['Pending'] }} pending, {{ counts['In Progress'] }} in progress, {{ counts['Resolved'] }} resolved">
+            <div class="donut__hole">
+                <span class="donut__value">{{ total }}</span>
+                <span class="donut__caption">Total</span>
+            </div>
+        </div>
+
+        <div class="chart-body">
+            <h3>Status breakdown</h3>
+            <p>Every complaint in the database, grouped by the status it is currently at.</p>
+
+            <ul class="legend">
+                <li>
+                    <span class="legend__dot legend__dot--pending" aria-hidden="true"></span>
+                    <span>Pending</span>
+                    <span class="legend__value">{{ counts['Pending'] }} &middot; {{ p_pending | round | int }}%</span>
+                    <div class="meter meter--thin legend__bar" aria-hidden="true">
+                        <div class="meter__fill meter__fill--pending" style="width: {{ p_pending }}%"></div>
+                    </div>
+                </li>
+                <li>
+                    <span class="legend__dot legend__dot--in-progress" aria-hidden="true"></span>
+                    <span>In Progress</span>
+                    <span class="legend__value">{{ counts['In Progress'] }} &middot; {{ p_progress | round | int }}%</span>
+                    <div class="meter meter--thin legend__bar" aria-hidden="true">
+                        <div class="meter__fill meter__fill--in-progress" style="width: {{ p_progress }}%"></div>
+                    </div>
+                </li>
+                <li>
+                    <span class="legend__dot legend__dot--resolved" aria-hidden="true"></span>
+                    <span>Resolved</span>
+                    <span class="legend__value">{{ counts['Resolved'] }} &middot; {{ resolution_rate | round | int }}%</span>
+                    <div class="meter meter--thin legend__bar" aria-hidden="true">
+                        <div class="meter__fill meter__fill--resolved" style="width: {{ resolution_rate }}%"></div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    {% if complaints %}
+
+    <p class="result-count" id="result-count">
+        Showing {{ complaints|length }} complaint{{ '' if complaints|length == 1 else 's' }}{% if selected_status %} with status {{ selected_status }}{% endif %}.
+    </p>
+
+    <div class="admin-list">
+
+        {% for complaint in complaints %}
+        <article class="card admin-complaint admin-complaint--{{ complaint.status | lower | replace(' ', '-') }}"
+                 data-complaint-id="{{ complaint.complaint_id }}">
+
+            <div class="admin-complaint__head">
+                <h3>{{ complaint.complaint_id }}</h3>
+                <span class="badge badge--{{ complaint.status | lower | replace(' ', '-') }}">{{ complaint.status }}</span>
+            </div>
+
+            <dl class="details details--grid">
+                <div>
+                    <dt>Student name</dt>
+                    <dd>{{ complaint.student_name }}</dd>
+                </div>
+                <div>
+                    <dt>Department</dt>
+                    <dd>{{ complaint.department }}</dd>
+                </div>
+                <div>
+                    <dt>Category</dt>
+                    <dd>{{ complaint.category }}</dd>
+                </div>
+                <div>
+                    <dt>Predicted category</dt>
+                    <dd><span class="badge badge--info">{{ complaint.predicted_category }}</span></dd>
+                </div>
+                <div>
+                    <dt>Campus location</dt>
+                    <dd>{{ complaint.location }}</dd>
+                </div>
+                <div>
+                    <dt>Submitted on</dt>
+                    <dd>{{ complaint.created_at }}</dd>
+                </div>
+                <div>
+                    <dt>Status</dt>
+                    <dd>{{ complaint.status }}</dd>
+                </div>
+                <div class="details__wide">
+                    <dt>Description</dt>
+                    <dd class="dd--multiline">{{ complaint.description }}</dd>
+                </div>
+            </dl>
+
+            <form class="status-form" method="post"
+                  action="{{ url_for('admin_update_status', complaint_id=complaint.complaint_id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                {% if selected_status %}
+                <input type="hidden" name="return_status" value="{{ selected_status }}">
+                {% endif %}
+                <div class="track-row">
+                    <div class="field">
+                        <label for="status-{{ complaint.complaint_id }}">Update status</label>
+                        <select id="status-{{ complaint.complaint_id }}" name="status">
+                            {% for status in statuses %}
+                            <option value="{{ status }}"{% if complaint.status == status %} selected{% endif %}>{{ status }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn"
+                            id="save-{{ complaint.complaint_id }}">Save status</button>
+                </div>
+            </form>
+
+        </article>
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="card empty-state" id="admin-empty">
+        <h3>No complaints to show</h3>
+        <p>
+            {% if selected_status %}
+            There are no complaints with the status {{ selected_status }}.
+            <a href="{{ url_for('admin_dashboard') }}">Show all complaints</a>.
+            {% else %}
+            No complaints have been submitted yet.
+            {% endif %}
+        </p>
+    </div>
+
+    {% endif %}
+
+        </div>
+    </div>
+
+</main>
+{% endblock %}

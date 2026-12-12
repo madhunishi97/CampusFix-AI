@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Complaint Submitted | CampusFix AI{% endblock %}
+{% block description %}Your campus complaint has been saved. Keep the complaint ID to track it.{% endblock %}
+
+{% block content %}
+<main class="page">
+
+    <div class="card success-card">
+
+        <div class="success-icon" aria-hidden="true">&#10003;</div>
+
+        <h1>Complaint submitted successfully</h1>
+        <p>Your complaint has been saved. Keep the ID below to refer to this issue later.</p>
+
+        <div class="id-box">
+            <span>Complaint ID</span>
+            <div class="id-value" id="complaint-id">{{ complaint.complaint_id }}</div>
+            <button type="button" class="copy-btn" id="copy-id"
+                    data-complaint-id="{{ complaint.complaint_id }}">Copy ID</button>
+        </div>
+
+        <dl class="details">
+            <div>
+                <dt>Student name</dt>
+                <dd>{{ complaint.student_name }}</dd>
+            </div>
+            <div>
+                <dt>Department</dt>
+                <dd>{{ complaint.department }}</dd>
+            </div>
+            <div>
+                <dt>Issue category</dt>
+                <dd>{{ complaint.category }}</dd>
+            </div>
+            <div>
+                <dt>Predicted category</dt>
+                <dd><span class="badge badge--info">{{ complaint.predicted_category }}</span>
+                    <p class="prediction-note">
+                        {% if complaint.predicted_keywords %}
+                        Matched keywords: {{ complaint.predicted_keywords }}
+                        ({{ (complaint.predicted_confidence * 100) | round | int }}% of the keyword evidence).
+                        {% else %}
+                        No category keywords were found, so the classifier returned Other.
+                        {% endif %}
+                    </p>
+                    <p class="prediction-note">
+                        Suggested by a keyword-scoring rule set, not a trained AI model.
+                        Your selected category ({{ complaint.category }}) is unchanged.
+                    </p>
+                </dd>
+            </div>
+            <div>
+                <dt>Campus location</dt>
+                <dd>{{ complaint.location }}</dd>
+            </div>
+            <div>
+                <dt>Description</dt>
+                <dd class="dd--multiline">{{ complaint.description }}</dd>
+            </div>
+            <div>
+                <dt>Status</dt>
+                <dd><span class="badge badge--{{ complaint.status | lower | replace(' ', '-') }}">{{ complaint.status }}</span></dd>
+            </div>
+            <div>
+                <dt>Submitted on</dt>
+                <dd>{{ complaint.created_at }}</dd>
+            </div>
+        </dl>
+
+        <div class="success-actions">
+            <a class="btn" href="{{ url_for('track_complaint') }}">Track this complaint</a>
+            <a class="btn btn-secondary btn-small" href="{{ url_for('submit_complaint') }}">Submit another</a>
+            <a class="btn btn-secondary btn-small" href="{{ url_for('home') }}">Back to home</a>
+        </div>
+
+    </div>
+
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function () {
+        "use strict";
+
+        var button = document.getElementById("copy-id");
+        if (!button) {
+            return;
+        }
+
+        button.addEventListener("click", function () {
+            var complaintId = button.getAttribute("data-complaint-id");
+
+            function done() {
+                button.textContent = "Copied";
+                window.setTimeout(function () {
+                    button.textContent = "Copy ID";
+                }, 2000);
+            }
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(complaintId).then(done, function () {
+                    button.textContent = "Select the ID above to copy";
+                });
+            } else {
+                button.textContent = "Select the ID above to copy";
+            }
+        });
+    })();
+</script>
+{% endblock %}

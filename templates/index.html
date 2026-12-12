@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}CampusFix AI | Smarter Campus. Better Experience.{% endblock %}
+
+{% block content %}
+<main class="home">
+
+    <section class="hero">
+
+        <div class="hero__copy">
+
+            <span class="eyebrow">
+                <span class="eyebrow__dot" aria-hidden="true"></span>
+                Campus issue management
+            </span>
+
+            <h1>Smarter campus.<br><span class="gradient-text">Better experience.</span></h1>
+
+            <p class="hero__lead">
+                Report a campus problem in under a minute. CampusFix AI files it with a
+                unique ID, suggests a category from the words you use, and lets you
+                follow it from Pending to Resolved.
+            </p>
+
+            <div class="hero-actions">
+                <a href="{{ url_for('submit_complaint') }}" class="btn">Get Started</a>
+                <a href="{{ url_for('track_complaint') }}" class="btn btn-secondary">Track Complaint</a>
+            </div>
+
+            <ul class="hero__points">
+                <li>
+                    <span class="tick" aria-hidden="true"></span>
+                    Every complaint gets a unique ID
+                </li>
+                <li>
+                    <span class="tick" aria-hidden="true"></span>
+                    Explainable, keyword-based classification
+                </li>
+                <li>
+                    <span class="tick" aria-hidden="true"></span>
+                    Live status tracking, no account needed
+                </li>
+            </ul>
+
+        </div>
+
+        <div class="hero__visual">
+            <div class="preview">
+                <div class="preview__head">
+                    <span class="preview__id">CF-20261211-7K3P</span>
+                    <span class="badge badge--in-progress">In Progress</span>
+                </div>
+
+                <p class="preview__tag">Example complaint</p>
+
+                <dl class="preview__list">
+                    <div>
+                        <dt>Issue category</dt>
+                        <dd>Wi-Fi / Network</dd>
+                    </div>
+                    <div>
+                        <dt>Predicted category</dt>
+                        <dd><span class="badge badge--info">Wi-Fi / Network</span></dd>
+                    </div>
+                    <div>
+                        <dt>Campus location</dt>
+                        <dd>Block C, Lab 2</dd>
+                    </div>
+                </dl>
+
+                <div class="preview__chips">
+                    <span class="chip">wi-fi</span>
+                    <span class="chip">connection</span>
+                    <span class="chip chip--muted">matched keywords</span>
+                </div>
+
+                <div class="preview__foot">
+                    <div class="meter meter--thin" role="img" aria-label="Status progress: in progress">
+                        <div class="meter__fill meter__fill--in-progress" style="width: 62%"></div>
+                    </div>
+                    <span class="preview__foot-label">Pending &rarr; In Progress &rarr; Resolved</span>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="features" aria-label="What CampusFix AI does">
+
+        <article class="card feature-card">
+            <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 5v14M5 12h14"></path>
+                </svg>
+            </span>
+            <h3>Submit Issues</h3>
+            <p>Report a problem from any device with a short, validated form. No account, no queue.</p>
+        </article>
+
+        <article class="card feature-card">
+            <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 7h16M4 12h10M4 17h7"></path>
+                </svg>
+            </span>
+            <h3>Automatic Classification</h3>
+            <p>A keyword-scoring rule set suggests a category from your description and shows which words it matched.</p>
+        </article>
+
+        <article class="card feature-card">
+            <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <path d="M20 20l-3.5-3.5"></path>
+                </svg>
+            </span>
+            <h3>Track Complaints</h3>
+            <p>Look up any complaint by its ID to see the details, the prediction and the current status.</p>
+        </article>
+
+        <article class="card feature-card">
+            <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19V5M4 19h16"></path>
+                    <path d="M8 15l3.5-4 3 2.5L20 7"></path>
+                </svg>
+            </span>
+            <h3>Staff Dashboard</h3>
+            <p>Signed-in staff see every complaint, filter by status and move each one forward.</p>
+        </article>
+
+    </section>
+
+    <section class="steps" aria-label="How it works">
+
+        <div class="section-heading">
+            <h2>Three steps from <span class="gradient-text">problem to fix</span></h2>
+            <p>The whole flow is one form and one ID.</p>
+        </div>
+
+        <ol class="step-grid">
+            <li class="card step-card">
+                <span class="step-card__num">01</span>
+                <h3>Describe the issue</h3>
+                <p>Pick a department and category, add the campus location, and explain what is wrong.</p>
+            </li>
+            <li class="card step-card">
+                <span class="step-card__num">02</span>
+                <h3>Get an ID and a prediction</h3>
+                <p>Your complaint is stored in SQLite with a unique ID and a keyword-based category suggestion.</p>
+            </li>
+            <li class="card step-card">
+                <span class="step-card__num">03</span>
+                <h3>Track it to resolution</h3>
+                <p>Staff update the status. Enter the ID any time to see where the complaint stands.</p>
+            </li>
+        </ol>
+
+    </section>
+
+    <section class="cta">
+        <div class="cta__inner">
+            <div>
+                <h2>Found something broken on campus?</h2>
+                <p>Report it now and keep the ID. It takes less than a minute.</p>
+            </div>
+            <div class="cta__actions">
+                <a href="{{ url_for('submit_complaint') }}" class="btn">Get Started</a>
+                <a href="{{ url_for('track_complaint') }}" class="btn btn-secondary">Track Complaint</a>
+            </div>
+        </div>
+    </section>
+
+</main>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Track a Complaint | CampusFix AI{% endblock %}
+{% block description %}Enter your complaint ID to see its details, predicted category and current status.{% endblock %}
+
+{% block content %}
+<main class="page">
+
+    <div class="page-heading">
+        <span class="eyebrow">
+            <span class="eyebrow__dot" aria-hidden="true"></span>
+            Complaint lookup
+        </span>
+        <h1>Track a Complaint</h1>
+        <p>Enter the complaint ID you received when you submitted the issue to see its details and current status.</p>
+    </div>
+
+    <form class="card form-card" id="track-form" method="post"
+          action="{{ url_for('track_complaint') }}" novalidate>
+
+        {% if error %}
+        <p class="alert alert--error" id="track-error" role="alert">{{ error }}</p>
+        {% endif %}
+
+        <div class="track-row">
+
+            <div class="field{% if error %} field--invalid{% endif %}">
+                <label for="complaint_id">Complaint ID</label>
+                <input type="text" id="complaint_id" name="complaint_id" required
+                       maxlength="32" autocomplete="off" spellcheck="false"
+                       autocapitalize="characters" placeholder="e.g. CF-20261211-7K3P"
+                       value="{{ complaint_id }}"
+                       aria-describedby="track-hint">
+            </div>
+
+            <button type="submit" class="btn" id="track-button">Track Complaint</button>
+
+        </div>
+
+        <p class="hint" id="track-hint">Letters and numbers, like CF-20261211-7K3P.</p>
+
+    </form>
+
+    {% if complaint %}
+
+    <div class="card track-result" id="track-result">
+
+        <div class="result-head">
+            <h3>Complaint {{ complaint.complaint_id }}</h3>
+            <span class="badge badge--{{ complaint.status | lower | replace(' ', '-') }}">{{ complaint.status }}</span>
+        </div>
+
+        {# The three stages of the complaint, with the current one highlighted. #}
+        {% set current_step = 1 if complaint.status == 'Pending' else (2 if complaint.status == 'In Progress' else 3) %}
+
+        <ol class="timeline" aria-label="Complaint progress">
+            <li class="timeline__step{% if current_step > 1 %} is-complete{% elif current_step == 1 %} is-current{% endif %}">
+                <span class="timeline__dot" aria-hidden="true">1</span>
+                <span class="timeline__label">Submitted</span>
+            </li>
+            <li class="timeline__step{% if current_step > 2 %} is-complete{% elif current_step == 2 %} is-current{% endif %}">
+                <span class="timeline__dot" aria-hidden="true">2</span>
+                <span class="timeline__label">In Progress</span>
+            </li>
+            <li class="timeline__step{% if current_step == 3 %} is-current{% endif %}">
+                <span class="timeline__dot" aria-hidden="true">3</span>
+                <span class="timeline__label">Resolved</span>
+            </li>
+        </ol>
+
+        <dl class="details">
+            <div>
+                <dt>Complaint ID</dt>
+                <dd>{{ complaint.complaint_id }}</dd>
+            </div>
+            <div>
+                <dt>Issue category</dt>
+                <dd>{{ complaint.category }}</dd>
+            </div>
+            <div>
+                <dt>Predicted category</dt>
+                <dd><span class="badge badge--info">{{ complaint.predicted_category }}</span></dd>
+            </div>
+            <div>
+                <dt>Campus location</dt>
+                <dd>{{ complaint.location }}</dd>
+            </div>
+            <div>
+                <dt>Description</dt>
+                <dd class="dd--multiline">{{ complaint.description }}</dd>
+            </div>
+            <div>
+                <dt>Submitted on</dt>
+                <dd>{{ complaint.created_at }}</dd>
+            </div>
+            <div>
+                <dt>Current status</dt>
+                <dd><span class="badge badge--{{ complaint.status | lower | replace(' ', '-') }}">{{ complaint.status }}</span></dd>
+            </div>
+        </dl>
+
+        <p class="prediction-note">
+            {% if complaint.predicted_keywords %}The predicted category was matched from these keywords: {{ complaint.predicted_keywords }}. {% else %}No category keywords were found, so the classifier returned Other. {% endif %}Suggested by a keyword-scoring rule set, not a trained AI model. It never changes the category you selected.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+</main>
+{% endblock %}

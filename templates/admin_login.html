@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Staff Sign In | CampusFix AI{% endblock %}
+{% block description %}Campus staff sign in to review complaints and update their status.{% endblock %}
+
+{% block content %}
+<main class="page">
+
+    <div class="page-heading">
+        <span class="eyebrow">
+            <span class="eyebrow__dot" aria-hidden="true"></span>
+            Staff access
+        </span>
+        <h1>Staff Sign In</h1>
+        <p>Only campus staff can view complaints and update their status.</p>
+    </div>
+
+    <form class="card form-card admin-login" id="admin-login-form" method="post"
+          action="{{ url_for('admin_login') }}" novalidate>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        <p class="alert alert--{{ category }}" role="status">{{ message }}</p>
+        {% endfor %}
+        {% endwith %}
+
+        {% if error %}
+        <p class="alert alert--error" id="login-error" role="alert">{{ error }}</p>
+        {% endif %}
+
+        {% if not admin_configured %}
+        <p class="alert alert--notice" id="login-not-configured">
+            No admin account is configured yet. Set the
+            <code>{{ username_env }}</code> and <code>{{ password_env }}</code>
+            environment variables, then restart the app.
+        </p>
+        {% endif %}
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div class="field">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required
+                   maxlength="80" autocomplete="username" spellcheck="false"
+                   autocapitalize="none" value="{{ username }}">
+        </div>
+
+        <div class="field">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required
+                   autocomplete="current-password">
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn" id="login-button">Sign in</button>
+            <a class="btn btn-secondary" href="{{ url_for('home') }}">Cancel</a>
+        </div>
+
+    </form>
+
+</main>
+{% endblock %}

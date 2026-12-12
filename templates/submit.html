@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Submit a Complaint | CampusFix AI{% endblock %}
+{% block description %}Report a campus issue and get a unique complaint ID instantly.{% endblock %}
+
+{% block content %}
+<main class="page">
+
+    <div class="page-heading">
+        <span class="eyebrow">
+            <span class="eyebrow__dot" aria-hidden="true"></span>
+            New complaint
+        </span>
+        <h1>Report a Campus Issue</h1>
+        <p>Tell us what needs fixing. Every complaint gets a unique ID so you can track it later.</p>
+    </div>
+
+    <form class="card form-card" id="complaint-form" method="post"
+          action="{{ url_for('submit_complaint') }}" novalidate>
+
+        <div class="form-row">
+
+            <div class="field{% if errors['student_name'] %} field--invalid{% endif %}">
+                <label for="student_name">Student name</label>
+                <input type="text" id="student_name" name="student_name" required
+                       maxlength="80" autocomplete="name" placeholder="e.g. Ananya Rao"
+                       value="{{ values['student_name'] }}"
+                       aria-describedby="student_name-error">
+                <p class="error-message" id="student_name-error">{{ errors['student_name'] }}</p>
+            </div>
+
+            <div class="field{% if errors['department'] %} field--invalid{% endif %}">
+                <label for="department">Department</label>
+                <select id="department" name="department" required
+                        aria-describedby="department-error">
+                    <option value="">Select your department</option>
+                    {% for department in departments %}
+                        <option value="{{ department }}"
+                                {% if values['department'] == department %}selected{% endif %}>{{ department }}</option>
+                    {% endfor %}
+                </select>
+                <p class="error-message" id="department-error">{{ errors['department'] }}</p>
+            </div>
+
+        </div>
+
+        <div class="form-row">
+
+            <div class="field{% if errors['category'] %} field--invalid{% endif %}">
+                <label for="category">Issue category</label>
+                <select id="category" name="category" required
+                        aria-describedby="category-error">
+                    <option value="">Select a category</option>
+                    {% for category in categories %}
+                    <option value="{{ category }}"
+                            {% if values['category'] == category %}selected{% endif %}>{{ category }}</option>
+                    {% endfor %}
+                </select>
+                <p class="error-message" id="category-error">{{ errors['category'] }}</p>
+            </div>
+
+            <div class="field{% if errors['location'] %} field--invalid{% endif %}">
+                <label for="location">Campus location</label>
+                <input type="text" id="location" name="location" required
+                       maxlength="120" placeholder="e.g. Block C, Room 204"
+                       value="{{ values['location'] }}"
+                       aria-describedby="location-error">
+                <p class="error-message" id="location-error">{{ errors['location'] }}</p>
+            </div>
+
+        </div>
+
+        <div class="field{% if errors['description'] %} field--invalid{% endif %}">
+            <label for="description">Complaint description</label>
+            <textarea id="description" name="description" required
+                      maxlength="{{ description_max }}"
+                      placeholder="Describe the problem, when it started and how it affects you."
+                      aria-describedby="description-error description-counter">{{ values['description'] }}</textarea>
+            <p class="error-message" id="description-error">{{ errors['description'] }}</p>
+            <span class="counter" id="description-counter" data-max="{{ description_max }}">0 / {{ description_max }} characters</span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn" id="submit-button">Submit complaint</button>
+            <a class="btn btn-secondary" href="{{ url_for('home') }}">Cancel</a>
+        </div>
+
+    </form>
+
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/submit.js') }}"></script>
+{% endblock %}
