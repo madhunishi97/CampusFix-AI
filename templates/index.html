@@ -11,19 +11,20 @@
 
             <span class="eyebrow">
                 <span class="eyebrow__dot" aria-hidden="true"></span>
-                Campus issue management
+                AI-powered campus management
             </span>
 
-            <h1>Smarter campus.<br><span class="gradient-text">Better experience.</span></h1>
+            <h1>Smarter Campus.<br><span class="gradient-text">Better Experience.</span></h1>
 
             <p class="hero__lead">
-                Report a campus problem in under a minute. CampusFix AI files it with a
-                unique ID, suggests a category from the words you use, and lets you
-                follow it from Pending to Resolved.
+                CampusFix AI gives students one place to report a campus problem and
+                follow it through to the fix. Every complaint is filed with a unique ID,
+                classified from the words you write, and tracked from submission to
+                resolution.
             </p>
 
             <div class="hero-actions">
-                <a href="{{ url_for('submit_complaint') }}" class="btn">Get Started</a>
+                <a href="{{ url_for('submit_complaint') }}" class="btn">Submit an Issue</a>
                 <a href="{{ url_for('track_complaint') }}" class="btn btn-secondary">Track Complaint</a>
             </div>
 
@@ -94,8 +95,16 @@
                     <path d="M12 5v14M5 12h14"></path>
                 </svg>
             </span>
-            <h3>Submit Issues</h3>
-            <p>Report a problem from any device with a short, validated form. No account, no queue.</p>
+            <h3>Easy Issue Reporting</h3>
+            <p>Report a problem from any device with a short, guided form. No account, no queue.</p>
+            <a class="feature-card__link" href="{{ url_for('submit_complaint') }}">
+                Report an issue
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h13"></path>
+                    <path d="M13 6l6 6-6 6"></path>
+                </svg>
+            </a>
         </article>
 
         <article class="card feature-card">
@@ -105,8 +114,16 @@
                     <path d="M4 7h16M4 12h10M4 17h7"></path>
                 </svg>
             </span>
-            <h3>Automatic Classification</h3>
-            <p>A keyword-scoring rule set suggests a category from your description and shows which words it matched.</p>
+            <h3>Smart Issue Classification</h3>
+            <p>A keyword-scoring rule set suggests a category from your description and shows exactly which words it matched.</p>
+            <a class="feature-card__link" href="{{ url_for('submit_complaint') }}">
+                Try the form
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h13"></path>
+                    <path d="M13 6l6 6-6 6"></path>
+                </svg>
+            </a>
         </article>
 
         <article class="card feature-card">
@@ -117,8 +134,16 @@
                     <path d="M20 20l-3.5-3.5"></path>
                 </svg>
             </span>
-            <h3>Track Complaints</h3>
+            <h3>Complaint Tracking</h3>
             <p>Look up any complaint by its ID to see the details, the prediction and the current status.</p>
+            <a class="feature-card__link" href="{{ url_for('track_complaint') }}">
+                Track a complaint
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h13"></path>
+                    <path d="M13 6l6 6-6 6"></path>
+                </svg>
+            </a>
         </article>
 
         <article class="card feature-card">
@@ -129,8 +154,16 @@
                     <path d="M8 15l3.5-4 3 2.5L20 7"></path>
                 </svg>
             </span>
-            <h3>Staff Dashboard</h3>
+            <h3>Admin Dashboard</h3>
             <p>Signed-in staff see every complaint, filter by status and move each one forward.</p>
+            <a class="feature-card__link" href="{{ url_for('admin_login') }}">
+                Staff sign in
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h13"></path>
+                    <path d="M13 6l6 6-6 6"></path>
+                </svg>
+            </a>
         </article>
 
     </section>
@@ -138,6 +171,10 @@
     <section class="steps" aria-label="How it works">
 
         <div class="section-heading">
+            <span class="eyebrow">
+                <span class="eyebrow__dot" aria-hidden="true"></span>
+                How it works
+            </span>
             <h2>Three steps from <span class="gradient-text">problem to fix</span></h2>
             <p>The whole flow is one form and one ID.</p>
         </div>
@@ -169,7 +206,7 @@
                 <p>Report it now and keep the ID. It takes less than a minute.</p>
             </div>
             <div class="cta__actions">
-                <a href="{{ url_for('submit_complaint') }}" class="btn">Get Started</a>
+                <a href="{{ url_for('submit_complaint') }}" class="btn">Submit an Issue</a>
                 <a href="{{ url_for('track_complaint') }}" class="btn btn-secondary">Track Complaint</a>
             </div>
         </div>

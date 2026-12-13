@@ -46,7 +46,10 @@
     <div class="card track-result" id="track-result">
 
         <div class="result-head">
-            <h3>Complaint {{ complaint.complaint_id }}</h3>
+            <div>
+                <span class="result-head__label">Complaint ID</span>
+                <h3>{{ complaint.complaint_id }}</h3>
+            </div>
             <span class="badge badge--{{ complaint.status | lower | replace(' ', '-') }}">{{ complaint.status }}</span>
         </div>
 
@@ -55,15 +58,32 @@
 
         <ol class="timeline" aria-label="Complaint progress">
             <li class="timeline__step{% if current_step > 1 %} is-complete{% elif current_step == 1 %} is-current{% endif %}">
-                <span class="timeline__dot" aria-hidden="true">1</span>
+                <span class="timeline__dot" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 3h9l4 4v14H6z"></path>
+                        <path d="M9 12h6M9 16h4"></path>
+                    </svg>
+                </span>
                 <span class="timeline__label">Submitted</span>
             </li>
             <li class="timeline__step{% if current_step > 2 %} is-complete{% elif current_step == 2 %} is-current{% endif %}">
-                <span class="timeline__dot" aria-hidden="true">2</span>
+                <span class="timeline__dot" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="8"></circle>
+                        <path d="M12 8v4l3 2"></path>
+                    </svg>
+                </span>
                 <span class="timeline__label">In Progress</span>
             </li>
             <li class="timeline__step{% if current_step == 3 %} is-current{% endif %}">
-                <span class="timeline__dot" aria-hidden="true">3</span>
+                <span class="timeline__dot" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12.5l4.5 4.5L19 7"></path>
+                    </svg>
+                </span>
                 <span class="timeline__label">Resolved</span>
             </li>
         </ol>
