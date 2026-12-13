@@ -20,12 +20,26 @@ STATUS_RESOLVED = "Resolved"
 STATUSES = (STATUS_PENDING, STATUS_IN_PROGRESS, STATUS_RESOLVED)
 FALLBACK_CATEGORY = "Other"
 
+PRIORITY_LOW = "Low"
+PRIORITY_MEDIUM = "Medium"
+PRIORITY_HIGH = "High"
+# Every priority a complaint may carry. A submission that does not send one is
+# filed as DEFAULT_PRIORITY rather than rejected.
+PRIORITIES = (PRIORITY_LOW, PRIORITY_MEDIUM, PRIORITY_HIGH)
+DEFAULT_PRIORITY = PRIORITY_MEDIUM
+
 # Columns added by the classifier feature. Kept in one place so init_db() can
 # both create a fresh table and upgrade an older database in place.
 PREDICTED_COLUMNS = (
     ("predicted_category", "TEXT NOT NULL DEFAULT 'Other'"),
     ("predicted_confidence", "REAL NOT NULL DEFAULT 0"),
     ("predicted_keywords", "TEXT NOT NULL DEFAULT ''"),
+)
+
+# Columns added by the priority feature. The default is written into the column
+# so complaints created before it existed read as Medium.
+PRIORITY_COLUMNS = (
+    ("priority", f"TEXT NOT NULL DEFAULT '{DEFAULT_PRIORITY}'"),
 )
 
 # No 0/O or 1/I: a complaint ID has to be readable out loud and easy to type.
@@ -47,7 +61,7 @@ def init_db():
     try:
         with connection:
             connection.execute(
-                """
+                f"""
                 CREATE TABLE IF NOT EXISTS complaints (
                     id                   INTEGER PRIMARY KEY AUTOINCREMENT,
                     complaint_id         TEXT NOT NULL UNIQUE,
@@ -57,6 +71,7 @@ def init_db():
                     location             TEXT NOT NULL,
                     description          TEXT NOT NULL,
                     status               TEXT NOT NULL DEFAULT 'Pending',
+                    priority             TEXT NOT NULL DEFAULT '{DEFAULT_PRIORITY}',
                     created_at           TEXT NOT NULL,
                     predicted_category   TEXT NOT NULL DEFAULT 'Other',
                     predicted_confidence REAL NOT NULL DEFAULT 0,
@@ -64,18 +79,18 @@ def init_db():
                 )
                 """
             )
-            _add_missing_predicted_columns(connection)
+            _add_missing_columns(connection)
     finally:
         connection.close()
 
 
-def _add_missing_predicted_columns(connection):
-    """Add the classifier columns to a database created before they existed."""
+def _add_missing_columns(connection):
+    """Add the columns introduced after a database was first created."""
     existing = {
         row["name"]
         for row in connection.execute("PRAGMA table_info(complaints)").fetchall()
     }
-    for name, definition in PREDICTED_COLUMNS:
+    for name, definition in PREDICTED_COLUMNS + PRIORITY_COLUMNS:
         if name not in existing:
             connection.execute(
                 f"ALTER TABLE complaints ADD COLUMN {name} {definition}"
@@ -102,6 +117,7 @@ def create_complaint(
     category,
     location,
     description,
+    priority=DEFAULT_PRIORITY,
     predicted_category=FALLBACK_CATEGORY,
     predicted_confidence=0.0,
     predicted_keywords="",
@@ -122,10 +138,10 @@ def create_complaint(
                         """
                         INSERT INTO complaints
                             (complaint_id, student_name, department, category,
-                             location, description, status, created_at,
+                             location, description, status, priority, created_at,
                              predicted_category, predicted_confidence,
                              predicted_keywords)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         """,
                         (
                             complaint_id,
@@ -135,6 +151,7 @@ def create_complaint(
                             location,
                             description,
                             STATUS_PENDING,
+                            priority,
                             created_at,
                             predicted_category,
                             predicted_confidence,

@@ -3113,3 +3113,28 @@ body {
         padding-right: 5%;
     }
 }
+
+/* ---------- complaint priority ---------- */
+
+.badge--priority-low {
+    background: #eef2f7;
+    color: #475569;
+    border-color: #dbe2ec;
+}
+
+.badge--priority-medium {
+    background: #eef2ff;
+    color: #4338ca;
+    border-color: #d8dcfb;
+}
+
+.badge--priority-high {
+    background: #fdf1f0;
+    color: #b42318;
+    border-color: #f2cdc8;
+}
+
+/* The priority hint sits beside its select, centred against the field. */
+.form-row > .hint {
+    align-self: center;
+}

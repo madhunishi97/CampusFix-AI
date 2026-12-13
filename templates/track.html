@@ -117,6 +117,10 @@
                 <dt>Current status</dt>
                 <dd><span class="badge badge--{{ complaint.status | lower | replace(' ', '-') }}">{{ complaint.status }}</span></dd>
             </div>
+            <div>
+                <dt>Priority</dt>
+                <dd><span class="badge badge--priority-{{ complaint.priority | lower }}">{{ complaint.priority }}</span></dd>
+            </div>
         </dl>
 
         <p class="prediction-note">

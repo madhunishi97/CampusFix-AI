@@ -277,6 +277,10 @@
                     <dt>Status</dt>
                     <dd>{{ complaint.status }}</dd>
                 </div>
+                <div>
+                    <dt>Priority</dt>
+                    <dd><span class="badge badge--priority-{{ complaint.priority | lower }}">{{ complaint.priority }}</span></dd>
+                </div>
                 <div class="details__wide">
                     <dt>Description</dt>
                     <dd class="dd--multiline">{{ complaint.description }}</dd>

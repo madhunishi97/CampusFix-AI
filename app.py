@@ -58,6 +58,12 @@ CATEGORIES = [
     "Other",
 ]
 
+PRIORITIES = [
+    "Low",
+    "Medium",
+    "High",
+]
+
 # Letters, spaces, apostrophes, hyphens and full stops only.
 NAME_PATTERN = re.compile(r"^[A-Za-z][A-Za-z .'\-]{1,79}$")
 
@@ -82,6 +88,7 @@ EMPTY_FORM_VALUES = {
     "category": "",
     "location": "",
     "description": "",
+    "priority": "",
 }
 
 database.init_db()
@@ -100,6 +107,7 @@ def validate_complaint(form):
         "category": (form.get("category") or "").strip(),
         "location": (form.get("location") or "").strip(),
         "description": (form.get("description") or "").strip(),
+        "priority": (form.get("priority") or "").strip(),
     }
     errors = {}
 
@@ -117,6 +125,13 @@ def validate_complaint(form):
 
     if values["category"] not in CATEGORIES:
         errors["category"] = "Please select an issue category."
+
+    # Priority is optional on the wire: anything that does not send one (an
+    # older form, a scripted POST) is filed as Medium instead of being rejected.
+    if not values["priority"]:
+        values["priority"] = database.DEFAULT_PRIORITY
+    elif values["priority"] not in PRIORITIES:
+        errors["priority"] = "Please select a valid priority."
 
     location = values["location"]
     if not location:
@@ -156,6 +171,8 @@ def submit_complaint():
                     values=values,
                     errors=errors,
                     description_max=DESCRIPTION_MAX_LENGTH,
+                    priorities=PRIORITIES,
+                    default_priority=database.DEFAULT_PRIORITY,
                 ),
                 400,
             )
@@ -181,6 +198,8 @@ def submit_complaint():
         values=EMPTY_FORM_VALUES,
         errors={},
         description_max=DESCRIPTION_MAX_LENGTH,
+        priorities=PRIORITIES,
+        default_priority=database.DEFAULT_PRIORITY,
     )
 
 

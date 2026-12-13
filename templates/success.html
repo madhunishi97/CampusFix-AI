@@ -63,6 +63,10 @@
                 <dd><span class="badge badge--{{ complaint.status | lower | replace(' ', '-') }}">{{ complaint.status }}</span></dd>
             </div>
             <div>
+                <dt>Priority</dt>
+                <dd><span class="badge badge--priority-{{ complaint.priority | lower }}">{{ complaint.priority }}</span></dd>
+            </div>
+            <div>
                 <dt>Submitted on</dt>
                 <dd>{{ complaint.created_at }}</dd>
             </div>

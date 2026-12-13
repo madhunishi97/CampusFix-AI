@@ -90,6 +90,24 @@
 
         </div>
 
+        <div class="form-row">
+
+            <div class="field{% if errors['priority'] %} field--invalid{% endif %}">
+                <label for="priority">Priority</label>
+                <select id="priority" name="priority"
+                        aria-describedby="priority-hint priority-error">
+                    {% for priority in priorities %}
+                    <option value="{{ priority }}"
+                            {% if values['priority'] == priority or (not values['priority'] and priority == default_priority) %}selected{% endif %}>{{ priority }}</option>
+                    {% endfor %}
+                </select>
+                <p class="error-message" id="priority-error">{{ errors['priority'] }}</p>
+            </div>
+
+            <p class="hint" id="priority-hint">Choose High for safety risks, Low for cosmetic issues.</p>
+
+        </div>
+
         <p class="form-section-head">
             <span class="form-section-head__num">3</span>
             Description
